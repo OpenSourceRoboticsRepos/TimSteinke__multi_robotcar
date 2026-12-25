@@ -8,7 +8,7 @@ Velodyne images (it reads the .bin point clouds), so only the needed members are
 read, with HTTP ranges. Resumable: members already on disk
 with the right size are skipped; every member is checked against its CRC. Images and
 clouds later than --seconds (default 116, the demo plays 115) are left out; the
-timestamp lists are always complete. About 9.7 GB are transferred.
+timestamp lists are always complete. About 10 GB are transferred.
 
 Usage: fetch_data.py <output folder> [--seconds N] [--list]
 """

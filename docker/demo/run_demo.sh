@@ -19,5 +19,7 @@ slow=true
 echo "[demo] dataset $(basename "$dataset"), until $until, playback rate $RATE"
 export ROS_LOG_DIR="$OUT/roslog"
 timeout 2700 roslaunch player_demo two_agents.launch dataset:="$dataset" \
-  until:="$until" out:="$OUT" rate:="$RATE" slow:="$slow" || true
+  until:="$until" out:="$OUT" rate:="$RATE" slow:="$slow" 2>&1 | tee "$OUT/roslaunch.log" || true
+crashed="$(grep -a 'process has died.*exit code -' "$OUT/roslaunch.log" | grep -ao 'robotcar_[01]/radar_robotcar_player' | sort -u | wc -l || true)"
+echo "[demo] players that crashed when the data ended: $crashed of 2 (reported, not judged)"
 python3 "$here/check.py" "$dataset" "$OUT" "$until"

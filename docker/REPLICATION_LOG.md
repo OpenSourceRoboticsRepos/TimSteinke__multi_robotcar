@@ -158,17 +158,20 @@ with 3 CPUs, shared with other jobs, 2026-12-25), and looked for the cause of ea
 
 **Changes to the demo.** The limits are the same. The exit code now leaves out the position part of C3, which has a known cause
 (`-e STRICT=1` asks for all criteria), the default speed is 0.2x instead of 0.1x, and `docker/patches` can be applied with a build
-argument.
+argument. The demo also prints how many players crashed at the end of the data; this is reported and not judged.
 
-| Speed | Player | Lidar received | Mono images received | Stereo images received | Failed checks |
-| --- | --- | --- | --- | --- | --- |
-| 0.2x | unchanged | 99.9-100 % | 99.9 % | 99.9 % | C3 pose (0.1427 m) |
-| 0.5x | unchanged | 99.9-100 % | 99.9 % | 99.9 % | C3 pose (0.1427 m) |
-| 1.0x | unchanged | 91-94 % | 60-71 % | 32-52 % | C2, C3 pose, C4 |
-| 0.2x | all patches | 99.9-100 % | 99.9 % | 99.9 % | none |
+| Speed | Player | Runs | Lidar received | Mono images received | Stereo images received | Failed checks | Players crashed at the end |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.2x | unchanged | 2 | 99.9-100 % | 99.9 % | 99.8-99.9 % | C3 pose (0.1427 m) | 2 of 4 |
+| 0.5x | unchanged | 2 | 99.9-100 % | 99.9 % | 99.8-99.9 % | C3 pose (0.1427 m) | 1 of 4 |
+| 1.0x | unchanged | 2 | 75-94 % | 47-71 % | 27-52 % | C2, C3 pose, C4 | 3 of 4 |
+| 0.2x | all patches | 1 | 99.9-100 % | 99.9 % | 99.9 % | none | 0 of 2 |
+| 0.5x | all patches | 1 | 99.9-100 % | 99.9 % | 99.9 % | none | 0 of 2 |
+| 1.0x | all patches | 1 | 86-90 % | 57-69 % | 30-50 % | C2, C4 | 0 of 2 |
 
 At 0.2x and 0.5x every stream had at least 99.3 % of its messages (the lowest is `gps/gps`, 600 of 604: the first ones are sent while
-the subscribers connect). All received clouds (8004 at 0.2x) and all 1343 compared images were equal to the files. Half speed is
+the subscribers connect). All received clouds (about 8000 in each of these runs) and all 1343 compared images were equal to the files. The low shares at real time
+change with the load of the computer (load average 6 to 16 on 16 threads). Half speed is
 also the default of CURB-OSG (`clock_multiplier` in `curb_osg.launch`).
 
 **What we found about each point:**
@@ -190,7 +193,7 @@ also the default of CURB-OSG (`clock_multiplier` in `curb_osg.launch`).
   iterator. If two threads do this at the same time, the wrong topic can be erased. The next `publish()` on that topic then uses a null
   pointer; our backtraces end in `Publication::hasSubscribers()`, called with `this=0x0`. The player meets this case because each thread
   destroys its publishers when its stream ends.
-  - Real data: 2 of 6 unchanged players crashed (both at 1.0x), 0 of 2 with the patches.
+  - Real data: 6 of 12 unchanged players crashed, at all three speeds, and 0 of 6 with the patches.
   - Small synthetic data where all streams end together: 5 of 68 unchanged players crashed (2 of 20 and 3 of 48), 0 of 48 with the
     patches. Twelve runs in a debugger had no crash; they are not in these numbers.
   - A small program with 8 threads and no code of the player crashed in 5 of 5 runs, and in 0 of 5 when it kept its publishers.
