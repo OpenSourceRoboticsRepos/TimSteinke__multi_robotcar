@@ -11,7 +11,7 @@ upstream_docker: none
 replication_files: Dockerfile, .dockerignore, docker/fetch_data.py, docker/demo/, docker/patches/
 base_image: ros:noetic-ros-base-focal
 gpu_required: "no"
-data: "downloaded: official public Large Sample of the Oxford Radar RobotCar dataset, no account (9.7 GB of the 10.75 GB zip)"
+data: "downloaded: official public Large Sample of the Oxford Radar RobotCar dataset, no account (about 10 GB of the 10.75 GB zip)"
 demo: "plays the sample as two agents through the authors' launch file and compares every message stream with the dataset files"
 run_command: "docker build -t multi_robotcar:demo . && docker run --rm -v <data>:/data:ro multi_robotcar:demo"
 result: partial
@@ -131,7 +131,7 @@ criterion; the 0.01 m limit was kept, so C3 fails.
 ```
 git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/TimSteinke__multi_robotcar.git
 cd TimSteinke__multi_robotcar
-python3 docker/fetch_data.py <data>          # 9.7 GB, resumable, needs python3-requests
+python3 docker/fetch_data.py <data>          # about 10 GB, resumable, needs python3-requests
 docker build -t multi_robotcar:demo .
 docker run --rm -v <data>:/data:ro multi_robotcar:demo                # 0.1x speed, about 22 minutes
 docker run --rm -e RATE=1.0 -v <data>:/data:ro multi_robotcar:demo    # real time, about 3.5 minutes
@@ -162,7 +162,7 @@ argument. The demo also prints how many players crashed at the end of the data; 
 
 | Speed | Player | Runs | Lidar received | Mono images received | Stereo images received | Failed checks | Players crashed at the end |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.2x | unchanged | 2 | 99.9-100 % | 99.9 % | 99.8-99.9 % | C3 pose (0.1427 m) | 2 of 4 |
+| 0.2x | unchanged | 3 | 99.9-100 % | 99.9 % | 99.8-99.9 % | C3 pose (0.1427 m) | 3 of 6 |
 | 0.5x | unchanged | 2 | 99.9-100 % | 99.9 % | 99.8-99.9 % | C3 pose (0.1427 m) | 1 of 4 |
 | 1.0x | unchanged | 2 | 75-94 % | 47-71 % | 27-52 % | C2, C3 pose, C4 | 3 of 4 |
 | 0.2x | all patches | 1 | 99.9-100 % | 99.9 % | 99.9 % | none | 0 of 2 |
@@ -193,9 +193,9 @@ also the default of CURB-OSG (`clock_multiplier` in `curb_osg.launch`).
   iterator. If two threads do this at the same time, the wrong topic can be erased. The next `publish()` on that topic then uses a null
   pointer; our backtraces end in `Publication::hasSubscribers()`, called with `this=0x0`. The player meets this case because each thread
   destroys its publishers when its stream ends.
-  - Real data: 6 of 12 unchanged players crashed, at all three speeds, and 0 of 6 with the patches.
+  - Real data: 7 of 14 unchanged players crashed, at all three speeds, and 0 of 6 with the patches.
   - Small synthetic data where all streams end together: 5 of 68 unchanged players crashed (2 of 20 and 3 of 48), 0 of 48 with the
-    patches. Twelve runs in a debugger had no crash; they are not in these numbers.
+    patches. Ten more players of the first series were stopped by our time limit before their data ended, and are not counted. Twelve runs in a debugger had no crash; they are not in these numbers.
   - A small program with 8 threads and no code of the player crashed in 5 of 5 runs, and in 0 of 5 when it kept its publishers.
 - **Build** (`message_dependency.patch`). 5 of 5 clean builds failed without `add_dependencies` (3 with `catkin_make`, 2 with
   `catkin build`), always at `OxfordTime.h`; 5 of 5 worked with it.
